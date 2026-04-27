@@ -1,0 +1,40 @@
+@model ProductionManagementSystem.Models.Material
+
+@{
+    ViewData["Title"] = "Добавить материал";
+}
+
+<h1>Добавить материал</h1>
+
+<form asp-action="Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group">
+        <label asp-for="Name" class="control-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Quantity" class="control-label"></label>
+        <input asp-for="Quantity" class="form-control" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="UnitOfMeasure" class="control-label"></label>
+        <input asp-for="UnitOfMeasure" class="form-control" />
+        <span asp-validation-for="UnitOfMeasure" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MinimalStock" class="control-label"></label>
+        <input asp-for="MinimalStock" class="form-control" />
+        <span asp-validation-for="MinimalStock" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <input type="submit" value="Создать" class="btn btn-primary" />
+        <a asp-action="Index" class="btn btn-secondary">Назад</a>
+    </div>
+</form>

@@ -1,0 +1,90 @@
+@model ProductionManagementSystem.Models.Product
+
+@{
+    ViewData["Title"] = "Создать продукт";
+    var materials = ViewBag.Materials as List<ProductionManagementSystem.Models.Material>;
+}
+
+<h1>Создать продукт</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Category" class="control-label"></label>
+                <input asp-for="Category" class="form-control" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control"></textarea>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Specifications" class="control-label"></label>
+                <textarea asp-for="Specifications" class="form-control" placeholder="JSON формат"></textarea>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ProductionTimePerUnit" class="control-label"></label>
+                <input asp-for="ProductionTimePerUnit" class="form-control" />
+                <span class="text-muted">Время производства одной единицы (в минутах)</span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="MinimalStock" class="control-label"></label>
+                <input asp-for="MinimalStock" class="form-control" />
+            </div>
+
+            <h4>Необходимые материалы</h4>
+            <div id="materialsContainer">
+                @if (materials != null && materials.Any())
+                {
+                    for (int i = 0; i < materials.Count; i++)
+                    {
+                        <div class="row mb-2 material-row">
+                            <div class="col-md-6">
+                                <input type="checkbox" name="selectedMaterials" value="@materials[i].Id" class="material-checkbox" />
+                                <label>@materials[i].Name (@materials[i].UnitOfMeasure)</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" name="quantitiesNeeded" class="form-control quantity-input" placeholder="Количество" step="0.01" disabled />
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-warning">Нет доступных материалов. Сначала создайте материалы.</p>
+                }
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Создать" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Назад</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.querySelectorAll('.material-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const quantityInput = this.closest('.material-row').querySelector('.quantity-input');
+                quantityInput.disabled = !this.checked;
+            });
+        });
+    </script>
+}

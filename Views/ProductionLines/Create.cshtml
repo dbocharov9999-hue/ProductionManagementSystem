@@ -1,0 +1,34 @@
+@model ProductionManagementSystem.Models.ProductionLine
+
+@{
+    ViewData["Title"] = "Добавить линию";
+}
+
+<h1>Добавить производственную линию</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="EfficiencyFactor" class="control-label"></label>
+                <input asp-for="EfficiencyFactor" class="form-control" step="0.1" min="0.5" max="2.0" />
+                <span class="text-muted">Коэффициент эффективности (0.5 - 2.0, где 1.0 - норма)</span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Создать" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Назад</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,89 @@
+@model ProductionManagementSystem.Models.Product
+
+@{
+    ViewData["Title"] = "Детали продукта";
+}
+
+<h1>ℹ️ Детали продукта</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Название</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Категория</dt>
+        <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Category) ? "—" : Model.Category)</dd>
+
+        <dt class="col-sm-3">Описание</dt>
+        <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Description) ? "—" : Model.Description)</dd>
+
+        <dt class="col-sm-3">Технические характеристики</dt>
+        <dd class="col-sm-9">
+            @if (!string.IsNullOrEmpty(Model.Specifications))
+            {
+                <pre class="bg-light p-2 rounded">@Model.Specifications</pre>
+            }
+            else
+            {
+                <span>—</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">Время производства</dt>
+        <dd class="col-sm-9">@Model.ProductionTimePerUnit минут на единицу</dd>
+
+        <dt class="col-sm-3">Минимальный запас</dt>
+        <dd class="col-sm-9">@Model.MinimalStock шт.</dd>
+    </dl>
+
+    <h4>📦 Необходимые материалы</h4>
+    
+    @if (Model.ProductMaterials != null && Model.ProductMaterials.Any())
+    {
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th>Материал</th>
+                    <th>Ед. измерения</th>
+                    <th>Количество на продукт</th>
+                    <th>Доступно на складе</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pm in Model.ProductMaterials)
+                {
+                    var material = pm.Material;
+                    <tr>
+                        <td>@material?.Name</td>
+                        <td>@material?.UnitOfMeasure</td>
+                        <td>@pm.QuantityNeeded</td>
+                        <td>@material?.Quantity</td>
+                        <td>
+                            @if (material != null && material.Quantity >= pm.QuantityNeeded)
+                            {
+                                <span class="badge bg-success">✅ Достаточно</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">⚠️ Недостаточно</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            ℹ️ Для этого продукта не указаны необходимые материалы.
+        </div>
+    }
+</div>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">✏️ Редактировать</a>
+    <a asp-action="Index" class="btn btn-secondary">🔙 Назад к списку</a>
+</div>

@@ -1,0 +1,92 @@
+@{
+    ViewData["Title"] = "Создать заказ";
+    var products = ViewBag.Products as List<ProductionManagementSystem.Models.Product>;
+    var lines = ViewBag.Lines as List<ProductionManagementSystem.Models.ProductionLine>;
+}
+
+<h1>Создать производственный заказ</h1>
+
+<hr />
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div class="form-group mb-3">
+                <label class="control-label">Выберите продукт</label>
+                <select name="productId" class="form-control" id="productSelect" required>
+                    <option value="">-- Выберите продукт --</option>
+                    @if (products != null)
+                    {
+                        foreach (var product in products)
+                        {
+                            <option value="@product.Id" data-time="@product.ProductionTimePerUnit">
+                                @product.Name - @product.ProductionTimePerUnit мин/шт
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Количество</label>
+                <input type="number" name="quantity" class="form-control" id="quantityInput" required min="1" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Производственная линия (опционально)</label>
+                <select name="productionLineId" class="form-control">
+                    <option value="">-- Не назначать --</option>
+                    @if (lines != null)
+                    {
+                        foreach (var line in lines)
+                        {
+                            <option value="@line.Id">@line.Name (эфф. @line.EfficiencyFactor)</option>
+                        }
+                    }
+                </select>
+                <span class="text-muted">Если не выбрать, заказ будет в очереди</span>
+            </div>
+
+            <div class="alert alert-info" id="calculationResult">
+                Здесь отобразится расчет времени производства
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Создать заказ" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Назад</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const productSelect = document.getElementById('productSelect');
+        const quantityInput = document.getElementById('quantityInput');
+        const calculationResult = document.getElementById('calculationResult');
+
+        function calculateTime() {
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            const timePerUnit = selectedOption.getAttribute('data-time');
+            const quantity = quantityInput.value;
+
+            if (timePerUnit && quantity && quantity > 0) {
+                const totalMinutes = timePerUnit * quantity;
+                const days = Math.ceil(totalMinutes / (8 * 60));
+                calculationResult.innerHTML = `<strong>📊 Расчет:</strong> ${quantity} шт × ${timePerUnit} мин = ${totalMinutes} минут (≈ ${days} рабочих дней)`;
+            } else if (timePerUnit && (!quantity || quantity <= 0)) {
+                calculationResult.innerHTML = `<strong>📊 Расчет:</strong> Введите количество для расчета времени`;
+            } else {
+                calculationResult.innerHTML = `<strong>📊 Расчет:</strong> Выберите продукт`;
+            }
+        }
+
+        productSelect.addEventListener('change', calculateTime);
+        quantityInput.addEventListener('input', calculateTime);
+    </script>
+}

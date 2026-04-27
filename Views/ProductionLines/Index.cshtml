@@ -1,0 +1,95 @@
+@model IEnumerable<ProductionManagementSystem.Models.ProductionLine>
+
+@{
+    ViewData["Title"] = "Производственные линии";
+}
+
+<h1>🏭 Производственные линии</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">➕ Добавить линию</a>
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    @foreach (var line in Model)
+    {
+        <div class="col-md-6 mb-4">
+            <div class="card @(line.Status == "Active" ? "border-success" : "border-secondary")">
+                <div class="card-header @(line.Status == "Active" ? "bg-success text-white" : "bg-secondary text-white")">
+                    <h3 class="mb-0">@line.Name</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Статус:</strong> 
+                                @if (line.Status == "Active")
+                                {
+                                    <span class="badge bg-success">▶️ Активна</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">⏹️ Остановлена</span>
+                                }
+                            </p>
+                            <p><strong>Эффективность:</strong> 
+                                <span class="badge bg-info">@line.EfficiencyFactor.ToString("F2")</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Текущий заказ:</strong>
+                                @if (line.CurrentWorkOrder != null)
+                                {
+                                    <span>@line.CurrentWorkOrder.Product?.Name</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Нет</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <form asp-action="UpdateEfficiency" asp-route-id="@line.Id" method="post" class="d-flex">
+                                <input type="number" name="efficiency" step="0.1" min="0.5" max="2.0" 
+                                       value="@line.EfficiencyFactor" class="form-control me-2" style="width: 100px" />
+                                <button type="submit" class="btn btn-sm btn-info">📊 Изменить</button>
+                            </form>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            @if (line.Status == "Active")
+                            {
+                                <form asp-action="StopLine" asp-route-id="@line.Id" method="post" style="display:inline">
+                                    <button type="submit" class="btn btn-warning">⏹️ Остановить</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="StartLine" asp-route-id="@line.Id" method="post" style="display:inline">
+                                    <button type="submit" class="btn btn-success">▶️ Запустить</button>
+                                </form>
+                            }
+                            <a asp-action="Schedule" asp-route-id="@line.Id" class="btn btn-info">📅 Расписание</a>
+                            <form asp-action="Delete" asp-route-id="@line.Id" method="post" style="display:inline"
+                                  onsubmit="return confirm('Удалить линию?')">
+                                <button type="submit" class="btn btn-danger">🗑️</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

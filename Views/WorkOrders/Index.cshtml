@@ -1,0 +1,106 @@
+@model IEnumerable<ProductionManagementSystem.Models.WorkOrder>
+
+@{
+    ViewData["Title"] = "Заказы";
+}
+
+<h1>📋 Производственные заказы</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">➕ Создать заказ</a>
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<!-- Фильтр по статусу -->
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.SelectedStatus == null ? "active" : "")" asp-action="Index">Все</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.SelectedStatus == "active" ? "active" : "")" asp-action="Index" asp-route-status="active">Активные</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.SelectedStatus == "Pending" ? "active" : "")" asp-action="Index" asp-route-status="Pending">Ожидают</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.SelectedStatus == "InProgress" ? "active" : "")" asp-action="Index" asp-route-status="InProgress">В работе</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.SelectedStatus == "Completed" ? "active" : "")" asp-action="Index" asp-route-status="Completed">Завершены</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.SelectedStatus == "Cancelled" ? "active" : "")" asp-action="Index" asp-route-status="Cancelled">Отменены</a>
+    </li>
+</ul>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>№ заказа</th>
+            <th>Продукт</th>
+            <th>Количество</th>
+            <th>Линия</th>
+            <th>Дата начала</th>
+            <th>Плановая дата</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr class="@(order.Status == "Completed" ? "table-success" : order.Status == "Cancelled" ? "table-danger" : "")">
+                <td>@order.Id</td>
+                <td>@order.Product?.Name</td>
+                <td>@order.Quantity</td>
+                <td>@(order.ProductionLine?.Name ?? "Не назначена")</td>
+                <td>@order.StartDate.ToString("dd.MM.yyyy")</td>
+                <td>@order.EstimatedEndDate.ToString("dd.MM.yyyy")</td>
+                <td>
+                    @if (order.Status == "Pending")
+                    {
+                        <span class="badge bg-warning">⏳ Ожидает</span>
+                    }
+                    else if (order.Status == "InProgress")
+                    {
+                        <span class="badge bg-primary">⚙️ В работе</span>
+                    }
+                    else if (order.Status == "Completed")
+                    {
+                        <span class="badge bg-success">✅ Завершен</span>
+                    }
+                    else if (order.Status == "Cancelled")
+                    {
+                        <span class="badge bg-danger">❌ Отменен</span>
+                    }
+                </td>
+                <td>
+                    @if (order.Status == "Pending")
+                    {
+                        <form asp-action="StartOrder" asp-route-id="@order.Id" method="post" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-success">▶️ Запустить</button>
+                        </form>
+                        <form asp-action="CancelOrder" asp-route-id="@order.Id" method="post" style="display:inline"
+                              onsubmit="return confirm('Отменить заказ? Материалы будут возвращены')">
+                            <button type="submit" class="btn btn-sm btn-danger">❌ Отменить</button>
+                        </form>
+                    }
+                    else if (order.Status == "InProgress")
+                    {
+                        <form asp-action="CompleteOrder" asp-route-id="@order.Id" method="post" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-success">✅ Завершить</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

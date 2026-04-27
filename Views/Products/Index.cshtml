@@ -1,0 +1,67 @@
+@model IEnumerable<ProductionManagementSystem.Models.Product>
+
+@{
+    ViewData["Title"] = "Продукты";
+}
+
+<h1>📦 Управление продуктами</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">➕ Создать продукт</a>
+</p>
+
+<!-- Фильтр по категориям и поиск -->
+<form method="get" class="row g-3 mb-3">
+    <div class="col-auto">
+        <select name="category" class="form-select" asp-items="@(new SelectList(ViewBag.Categories, ViewBag.SelectedCategory))">
+            <option value="">Все категории</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <input type="text" name="search" class="form-control" placeholder="Поиск по названию..." value="@ViewBag.SearchString" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-secondary">🔍 Фильтровать</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+    </div>
+</form>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Время производства (мин/шт)</th>
+            <th>Материалы</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Category</td>
+                <td>@item.ProductionTimePerUnit</td>
+                <td>
+                    @if (item.ProductMaterials != null && item.ProductMaterials.Any())
+                    {
+                        <span class="badge bg-info">@item.ProductMaterials.Count материалов</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Нет материалов</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">ℹ️ Детали</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">✏️ Edit</a>
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline"
+                          onsubmit="return confirm('Удалить продукт @item.Name?')">
+                        <button type="submit" class="btn btn-sm btn-danger">🗑️ Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

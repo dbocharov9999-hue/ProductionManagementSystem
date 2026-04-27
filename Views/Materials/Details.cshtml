@@ -1,0 +1,59 @@
+@model ProductionManagementSystem.Models.Material
+
+@{
+    ViewData["Title"] = "Детали материала";
+}
+
+<h1>Детали материала</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            Название
+        </dt>
+        <dd class="col-sm-10">
+            @Model.Name
+        </dd>
+        
+        <dt class="col-sm-2">
+            Количество
+        </dt>
+        <dd class="col-sm-10">
+            @Model.Quantity @Model.UnitOfMeasure
+        </dd>
+        
+        <dt class="col-sm-2">
+            Единица измерения
+        </dt>
+        <dd class="col-sm-10">
+            @Model.UnitOfMeasure
+        </dd>
+        
+        <dt class="col-sm-2">
+            Минимальный запас
+        </dt>
+        <dd class="col-sm-10">
+            @Model.MinimalStock @Model.UnitOfMeasure
+        </dd>
+        
+        <dt class="col-sm-2">
+            Статус
+        </dt>
+        <dd class="col-sm-10">
+            @if (Model.IsLowStock)
+            {
+                <span class="badge bg-danger">⚠️ Низкий запас!</span>
+            }
+            else
+            {
+                <span class="badge bg-success">✅ Норма</span>
+            }
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Редактировать</a>
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>
